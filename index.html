@@ -1,0 +1,1784 @@
+<!DOCTYPE html>
+<html lang="en" class="antialiased">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>VisaSmart — Hotel Reservation for Visa Process</title>
+
+  <!-- Tailwind Play CDN (no build) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root { 
+      --primary: #2563EB; 
+      --primary-light: #60a5fa;
+      --primary-dark: #1d4ed8;
+    }
+    
+    /* Custom animations */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    
+    @keyframes float {
+      0% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(1deg); }
+      100% { transform: translateY(0) rotate(0deg); }
+    }
+    
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    
+    @keyframes slideInLeft {
+      from { opacity: 0; transform: translateX(-50px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    
+    @keyframes slideInRight {
+      from { opacity: 0; transform: translateX(50px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    
+    .animate-fadeInUp { animation: fadeInUp 0.6s ease-out forwards; }
+    .animate-fadeIn { animation: fadeIn 0.4s ease-out forwards; }
+    .animate-float { animation: float 6s ease-in-out infinite; }
+    .animate-pulse-slow { animation: pulse 3s ease-in-out infinite; }
+    .animate-slideInLeft { animation: slideInLeft 0.8s ease-out forwards; }
+    .animate-slideInRight { animation: slideInRight 0.8s ease-out forwards; }
+    
+    .glass { 
+      background: rgba(255,255,255,0.75); 
+      backdrop-filter: blur(12px); 
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    
+    .shadow-soft { box-shadow: 0 10px 30px rgba(16,24,40,0.06); }
+    .shadow-medium { box-shadow: 0 15px 40px rgba(16,24,40,0.08); }
+    .shadow-strong { box-shadow: 0 20px 50px rgba(16,24,40,0.12); }
+    
+    /* Smooth transitions */
+    * { transition: all 0.3s ease; }
+    
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 10px;
+    }
+    
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 10px;
+    }
+    
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    
+    /* Gradient text */
+    .gradient-text {
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    
+    /* Hotel Booking Modal Styles */
+    :root {
+      --primary-color: #2563EB;
+      --primary-dark: #1e40af;
+      --primary-light: #3b82f6;
+      --text-dark: #1f2937;
+      --text-light: #6b7280;
+      --bg-light: #f9fafb;
+      --white: #ffffff;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    }
+    
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.6);
+      animation: fadeIn 0.3s ease;
+    }
+    
+    .modal.active {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    
+    .modal-content {
+      background: var(--white);
+      padding: 40px;
+      border-radius: 16px;
+      max-width: 900px;
+      width: 90%;
+      max-height: 85vh;
+      overflow-y: auto;
+      position: relative;
+      animation: slideIn 0.3s ease;
+    }
+    
+    @keyframes slideIn {
+      from { transform: translateY(-50px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    
+    .modal-close {
+      position: absolute;
+      right: 20px;
+      top: 20px;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--text-light);
+      cursor: pointer;
+      transition: color 0.3s ease;
+      background: none;
+      border: none;
+    }
+    
+    .modal-close:hover { color: var(--text-dark); }
+    
+    .modal-title {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+      color: var(--primary-color);
+    }
+    
+    .hotel-modal .modal-content {
+      max-width: 900px;
+      padding: 50px;
+    }
+    
+    .hotel-steps {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 40px;
+      position: relative;
+    }
+    
+    .hotel-steps::before {
+      content: '';
+      position: absolute;
+      top: 20px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: #e5e7eb;
+      z-index: 0;
+    }
+    
+    .hotel-step {
+      flex: 1;
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+    
+    .hotel-step-number {
+      width: 40px;
+      height: 40px;
+      margin: 0 auto 10px;
+      background: #e5e7eb;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      color: var(--text-light);
+      transition: all 0.3s ease;
+    }
+    
+    .hotel-step.active .hotel-step-number {
+      background: var(--primary-color);
+      color: var(--white);
+      transform: scale(1.2);
+    }
+    
+    .hotel-step.completed .hotel-step-number {
+      background: #10b981;
+      color: var(--white);
+    }
+    
+    .hotel-step-label {
+      font-size: 0.85rem;
+      color: var(--text-light);
+    }
+    
+    .hotel-step.active .hotel-step-label {
+      color: var(--primary-color);
+      font-weight: 600;
+    }
+    
+    .hotel-form-content {
+      min-height: 400px;
+      padding-bottom: 20px;
+    }
+    
+    .hotel-type-selector {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+    
+    .hotel-type-option {
+      padding: 20px;
+      border: 2px solid #e5e7eb;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-align: center;
+      position: relative;
+    }
+    
+    .hotel-type-option:hover {
+      border-color: var(--primary-color);
+      transform: translateY(-3px);
+      box-shadow: var(--shadow);
+    }
+    
+    .hotel-type-option.selected {
+      border-color: var(--primary-color);
+      background: rgba(37, 99, 235, 0.1);
+    }
+    
+    .hotel-type-option.selected::after {
+      content: '✓';
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 24px;
+      height: 24px;
+      background: var(--primary-color);
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 0.85rem;
+    }
+    
+    .hotel-type-option .icon {
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+    }
+    
+    .hotel-type-option .title {
+      font-weight: 600;
+      margin-bottom: 5px;
+      font-size: 0.95rem;
+    }
+    
+    .form-field {
+      margin-bottom: 20px;
+    }
+    
+    .form-field label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: var(--text-dark);
+      font-size: 0.95rem;
+    }
+    
+    .form-field.required label::after {
+      content: ' *';
+      color: #ef4444;
+    }
+    
+    .form-field input,
+    .form-field select,
+    .form-field textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: border-color 0.3s ease;
+      font-family: inherit;
+    }
+    
+    .form-field input:focus,
+    .form-field select:focus,
+    .form-field textarea:focus {
+      outline: none;
+      border-color: var(--primary-color);
+    }
+    
+    .traveler-section {
+      background: var(--bg-light);
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+    }
+    
+    .traveler-header {
+      font-weight: 600;
+      margin-bottom: 15px;
+      color: var(--text-dark);
+      font-size: 1.05rem;
+    }
+    
+    .two-column {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+    }
+    
+    .three-column {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 15px;
+    }
+    
+    .section-divider {
+      border-top: 2px solid #e5e7eb;
+      margin: 25px 0;
+      padding-top: 20px;
+    }
+    
+    .section-divider h4 {
+      color: var(--primary-color);
+      font-size: 1.1rem;
+      margin-bottom: 15px;
+    }
+    
+    .hotel-navigation {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 30px;
+      gap: 15px;
+    }
+    
+    .btn-nav {
+      padding: 12px 30px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      flex: 1;
+    }
+    
+    .btn-nav.btn-prev {
+      background: #e5e7eb;
+      color: var(--text-dark);
+    }
+    
+    .btn-nav.btn-next,
+    .btn-nav.btn-submit {
+      background: var(--primary-color);
+      color: var(--white);
+    }
+    
+    .btn-nav:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+    }
+    
+    .cost-summary {
+      background: var(--bg-light);
+      padding: 25px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+    }
+    
+    .cost-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    
+    .cost-item:last-child {
+      border-bottom: none;
+      font-weight: 700;
+      font-size: 1.2rem;
+      color: var(--primary-color);
+      padding-top: 15px;
+      margin-top: 10px;
+      border-top: 2px solid var(--primary-color);
+    }
+    
+    .hotel-results {
+      margin-top: 20px;
+      max-height: 400px;
+      overflow-y: auto;
+      padding: 5px;
+    }
+    
+    .hotel-option {
+      padding: 20px;
+      border: 2px solid #e5e7eb;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-bottom: 15px;
+    }
+    
+    .hotel-option:hover {
+      border-color: var(--primary-color);
+      transform: translateY(-3px);
+      box-shadow: var(--shadow);
+    }
+    
+    .hotel-option.selected {
+      border-color: var(--primary-color);
+      background: rgba(37, 99, 235, 0.1);
+    }
+    
+    .hotel-option-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    
+    .hotel-option-details {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 10px;
+      align-items: center;
+    }
+    
+    .hotel-name {
+      font-weight: 600;
+      font-size: 1.1rem;
+    }
+    
+    .hotel-location {
+      text-align: center;
+      color: var(--text-light);
+      font-size: 0.9rem;
+    }
+    
+    .hotel-price {
+      text-align: right;
+      font-weight: 700;
+      font-size: 1.2rem;
+      color: var(--primary-color);
+    }
+    
+    .hotel-rating {
+      font-size: 0.9rem;
+      color: var(--text-light);
+    }
+    
+    .hotel-type {
+      padding: 5px 10px;
+      background: #e5e7eb;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    
+    .hotel-option-footer {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 10px;
+      font-size: 0.85rem;
+      color: var(--text-light);
+    }
+    
+    .hotel-stay-section {
+      background: var(--bg-light);
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      border-left: 4px solid #10b981;
+    }
+    
+    .journey-step {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    
+    .journey-step.animate {
+      opacity: 1;
+      transform: translateY(0);
+      transition: all 0.8s ease;
+    }
+    
+    .step-card {
+      background: white;
+      border-radius: 16px;
+      padding: 30px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+      transition: all 0.3s ease;
+      height: 100%;
+    }
+    
+    .step-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+    }
+    
+    .step-icon {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      margin-bottom: 20px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: white;
+    }
+    
+    .feature-list {
+      list-style: none;
+      padding-left: 0;
+    }
+    
+    .feature-list li {
+      padding: 8px 0;
+      position: relative;
+      padding-left: 30px;
+    }
+    
+    .feature-list li:before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      color: var(--primary);
+      font-weight: bold;
+    }
+    
+    .guide-card {
+      background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+      border-radius: 12px;
+      padding: 20px;
+      margin-top: 15px;
+      border-left: 4px solid var(--primary);
+    }
+    
+    .expert-section {
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.08), rgba(96, 165, 250, 0.04));
+      border-radius: 16px;
+      padding: 24px;
+      margin-top: 30px;
+      border: 1px solid rgba(37, 99, 235, 0.15);
+      backdrop-filter: blur(12px);
+    }
+    
+    .expert-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    
+    .expert-avatar {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: bold;
+      font-size: 18px;
+    }
+    
+    .expert-info h3 {
+      font-weight: 700;
+      font-size: 18px;
+      margin-bottom: 4px;
+      color: #1e293b;
+    }
+    
+    .expert-info p {
+      color: #64748b;
+      font-size: 14px;
+      margin: 0;
+    }
+    
+    .expert-features {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    
+    .expert-feature {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      color: #475569;
+    }
+    
+    .expert-feature span {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(37, 99, 235, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary);
+      font-size: 12px;
+    }
+    
+    .expert-cta {
+      display: flex;
+      gap: 12px;
+    }
+    
+    .btn-expert {
+      flex: 1;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-align: center;
+    }
+    
+    .btn-expert-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: white;
+      border: none;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+    
+    .btn-expert-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
+    }
+    
+    .btn-expert-secondary {
+      background: white;
+      color: var(--primary);
+      border: 1px solid var(--primary);
+    }
+    
+    .btn-expert-secondary:hover {
+      background: rgba(37, 99, 235, 0.05);
+    }
+    
+    .journey-cta {
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.05), rgba(96, 165, 250, 0.02));
+      border-radius: 20px;
+      padding: 40px;
+      margin-top: 40px;
+      text-align: center;
+      border: 1px solid rgba(37, 99, 235, 0.1);
+    }
+    
+    .journey-cta h2 {
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      color: #1e293b;
+    }
+    
+    .journey-cta p {
+      font-size: 18px;
+      color: #64748b;
+      max-width: 600px;
+      margin: 0 auto 30px;
+      line-height: 1.6;
+    }
+    
+    .journey-cta-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    
+    .btn-journey {
+      padding: 14px 32px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .btn-journey-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: white;
+      border: none;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+    
+    .btn-journey-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
+    }
+    
+    .btn-journey-secondary {
+      background: white;
+      color: var(--primary);
+      border: 1px solid var(--primary);
+    }
+    
+    .btn-journey-secondary:hover {
+      background: rgba(37, 99, 235, 0.05);
+    }
+
+    @media (max-width: 768px) {
+      .hotel-type-selector {
+        grid-template-columns: 1fr;
+      }
+      
+      .two-column, .three-column {
+        grid-template-columns: 1fr;
+      }
+      
+      .hotel-modal .modal-content {
+        padding: 30px;
+      }
+      
+      .hotel-option-details {
+        grid-template-columns: 1fr;
+        gap: 5px;
+      }
+      
+      .hotel-name {
+        font-size: 1rem;
+      }
+      
+      .hotel-price {
+        text-align: left;
+      }
+      
+      .expert-features {
+        grid-template-columns: 1fr;
+      }
+      
+      .expert-cta {
+        flex-direction: column;
+      }
+      
+      .journey-cta {
+        padding: 30px 20px;
+      }
+      
+      .journey-cta h2 {
+        font-size: 24px;
+      }
+      
+      .journey-cta p {
+        font-size: 16px;
+      }
+      
+      .btn-journey {
+        padding: 12px 24px;
+        font-size: 14px;
+      }
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-b from-white to-slate-50 text-slate-900 font-sans">
+
+  <!-- Animated background elements -->
+  <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
+    <div class="absolute top-10 left-10 w-72 h-72 rounded-full bg-blue-100 opacity-20 animate-float"></div>
+    <div class="absolute bottom-20 right-20 w-96 h-96 rounded-full bg-blue-50 opacity-30 animate-float" style="animation-delay: 2s;"></div>
+    <div class="absolute top-1/2 left-1/3 w-64 h-64 rounded-full bg-indigo-100 opacity-20 animate-float" style="animation-delay: 4s;"></div>
+  </div>
+
+  <div class="max-w-7xl mx-auto p-6 lg:p-10 relative z-10">
+    <!-- Header -->
+    <header class="flex items-center justify-between mb-12 lg:mb-20 animate-fadeInUp">
+      <div class="flex items-center gap-4">
+        <div class="w-12 h-12 rounded-xl flex items-center justify-center text-white font-bold shadow-medium animate-pulse-slow" 
+             style="background:linear-gradient(135deg,var(--primary),var(--primary-light));">
+          VS
+        </div>
+        <div>
+          <div class="font-bold text-xl gradient-text">VisaSmart</div>
+          <div class="text-sm text-slate-500 font-medium">Fast • Reliable • Expert</div>
+        </div>
+      </div>
+
+      <nav class="hidden md:flex gap-8 text-sm font-medium text-slate-600">
+        <a href="#services" class="hover:text-slate-900 hover:font-semibold transition-all duration-300">Services</a>
+        <a href="#journey" class="hover:text-slate-900 hover:font-semibold transition-all duration-300">Process</a>
+        <a href="#contact" class="hover:text-slate-900 hover:font-semibold transition-all duration-300">Contact</a>
+      </nav>
+    </header>
+
+    <!-- Hero -->
+    <section class="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center bg-gradient-to-b from-[rgba(37,99,235,0.04)] to-transparent p-8 lg:p-12 rounded-2xl shadow-soft overflow-visible mb-20 animate-fadeInUp">
+      <!-- Left -->
+      <div>
+        <h1 class="text-4xl lg:text-5xl font-extrabold mb-4 leading-tight">
+          Hotel Reservation for 
+          <span class="gradient-text">Visa Application</span>
+        </h1>
+        <p class="text-slate-600 mb-6 text-lg leading-relaxed">
+          Get embassy-approved hotel bookings for your visa application without payment. 100% compliant with embassy requirements.
+        </p>
+
+        <div class="flex gap-3 items-center mb-6">
+          <button id="hotel-reservation-btn" class="bg-gradient-to-r from-[#2563EB] to-[#60a5fa] text-white px-5 py-3 rounded-xl shadow-medium hover:shadow-strong hover:scale-[1.02] transition-all duration-300 font-medium">
+            Book Hotel Reservation
+          </button>
+          <button id="track-btn" class="bg-white border border-slate-200 text-[#2563EB] px-5 py-3 rounded-xl shadow-soft hover:shadow-medium hover:scale-[1.02] transition-all duration-300 font-medium">
+            Track Status
+          </button>
+        </div>
+
+        <div class="flex flex-wrap gap-3 text-sm text-slate-500 mb-8">
+          <div class="px-4 py-2 bg-white rounded-xl shadow-soft flex items-center gap-2">
+            <span class="text-amber-500">⭐</span> 4.9 Reviews
+          </div>
+          <div class="px-4 py-2 bg-white rounded-xl shadow-soft flex items-center gap-2">
+            <span class="text-emerald-500">✔</span> 99% Acceptance Rate
+          </div>
+          <div class="px-4 py-2 bg-white rounded-xl shadow-soft flex items-center gap-2">
+            <span class="text-blue-500">👥</span> 25k+ Travelers
+          </div>
+        </div>
+
+        <!-- Features -->
+        <div class="glass rounded-2xl p-6 shadow-strong">
+          <div class="flex items-center justify-between mb-4">
+            <div class="text-xl font-bold gradient-text">Why Choose Our Hotel Reservation?</div>
+            <div class="text-sm text-slate-500 bg-blue-50 px-3 py-1 rounded-full">Embassy Approved</div>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div class="flex items-start gap-3">
+              <div class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 flex-shrink-0 mt-0.5">✓</div>
+              <div>
+                <div class="font-semibold">No Payment Required</div>
+                <div class="text-sm text-slate-500">Reserve hotels without payment for visa applications</div>
+              </div>
+            </div>
+            <div class="flex items-start gap-3">
+              <div class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 flex-shrink-0 mt-0.5">✓</div>
+              <div>
+                <div class="font-semibold">Embassy Compliance</div>
+                <div class="text-sm text-slate-500">100% compliant with embassy requirements</div>
+              </div>
+            </div>
+            <div class="flex items-start gap-3">
+              <div class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 flex-shrink-0 mt-0.5">✓</div>
+              <div>
+                <div class="font-semibold">24-48 Hour Delivery</div>
+                <div class="text-sm text-slate-500">Quick delivery of your hotel reservation</div>
+              </div>
+            </div>
+            <div class="flex items-start gap-3">
+              <div class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 flex-shrink-0 mt-0.5">✓</div>
+              <div>
+                <div class="font-semibold">Money-Back Guarantee</div>
+                <div class="text-sm text-slate-500">Full refund if visa is rejected due to our service</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right (image) -->
+      <div class="flex flex-col items-center justify-center relative">
+        <div class="w-full max-w-[500px] h-[320px] rounded-2xl shadow-strong bg-gradient-to-br from-[rgba(37,99,235,0.12)] to-[rgba(96,165,250,0.06)] relative overflow-hidden flex items-center justify-center">
+          <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='500' height='320'><rect rx='24' width='500' height='320' fill='white' opacity='0.2'/><g transform='translate(60,40)'><rect width='200' height='140' rx='12' fill='%232563EB' opacity='0.12'/><rect x='220' y='20' width='160' height='120' rx='10' fill='%2360A5FA' opacity='0.08'/><circle cx='110' cy='70' r='40' fill='white' opacity='0.95'/><text x='85' y='80' font-family='Arial' font-size='20' fill='%232563EB' font-weight='700'>Hotel</text></g></svg>" alt="Hotel Reservation" class="max-w-full max-h-full animate-float" />
+        </div>
+        
+        <!-- Expert Section Below Illustration -->
+        <div class="expert-section w-full max-w-[500px] mt-6">
+          <div class="expert-header">
+            <div class="expert-avatar">VS</div>
+            <div class="expert-info">
+              <h3>Talk to our Hotel Expert</h3>
+              <p>Get personalized guidance for your hotel reservation</p>
+            </div>
+          </div>
+          
+          <div class="expert-cta">
+            <button class="btn-expert btn-expert-primary" onclick="openExpertChat()">
+              Chat with Expert
+            </button>
+            <button class="btn-expert btn-expert-secondary" onclick="scheduleCall()">
+              Schedule Call
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Your 3-Step Hotel Reservation Process -->
+    <section id="journey" class="mt-20 mb-20">
+      <div class="text-center mb-16">
+        <h2 class="text-3xl lg:text-4xl font-bold mb-4">Your 3-Step Hotel Reservation Process</h2>
+        <p class="text-lg text-slate-600 max-w-2xl mx-auto">Follow our simple process to get your hotel reservation for visa application</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Step 1 -->
+        <div class="journey-step" id="step1">
+          <div class="step-card">
+            <div class="step-icon">1</div>
+            <h3 class="text-xl font-bold mb-4">Provide Hotel Details</h3>
+            <p class="text-slate-600 mb-4">Tell us your accommodation plans and requirements</p>
+            <p class="text-slate-600 mb-4">Share your destination city, check-in/check-out dates, and any specific hotel preferences.</p>
+            
+            <ul class="feature-list mb-4">
+              <li>Single or multiple hotels</li>
+              <li>Flexible date options</li>
+              <li>Hotel type preferences</li>
+              <li>Multi-city accommodations</li>
+            </ul>
+            
+            <div class="guide-card">
+              <div class="flex items-center gap-3 mb-2">
+                <span class="text-2xl">🏨</span>
+                <h4 class="font-bold">Hotel Details</h4>
+              </div>
+              <p class="text-sm text-slate-600">We'll create the perfect accommodation plan for your visa application</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="journey-step" id="step2">
+          <div class="step-card">
+            <div class="step-icon">2</div>
+            <h3 class="text-xl font-bold mb-4">Review & Confirm</h3>
+            <p class="text-slate-600 mb-4">Check your hotel reservation details</p>
+            <p class="text-slate-600 mb-4">We'll send you a detailed hotel itinerary for your review before finalizing.</p>
+            
+            <ul class="feature-list mb-4">
+              <li>Complete hotel details</li>
+              <li>Guest information</li>
+              <li>Booking reference</li>
+              <li>Embassy compliance check</li>
+            </ul>
+            
+            <div class="guide-card">
+              <div class="flex items-center gap-3 mb-2">
+                <span class="text-2xl">📋</span>
+                <h4 class="font-bold">Review Process</h4>
+              </div>
+              <p class="text-sm text-slate-600">Ensure everything meets embassy requirements</p>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Step 3 -->
+        <div class="journey-step" id="step3">
+          <div class="step-card">
+            <div class="step-icon">3</div>
+            <h3 class="text-xl font-bold mb-4">Receive Your Reservation</h3>
+            <p class="text-slate-600 mb-4">Get your hotel reservation document</p>
+            <p class="text-slate-600 mb-4">We'll deliver your official hotel reservation document within 24-48 hours.</p>
+            
+            <ul class="feature-list mb-4">
+              <li>Official reservation document</li>
+              <li>Booking reference number</li>
+              <li>Embassy acceptance guarantee</li>
+              <li>Support until visa approval</li>
+            </ul>
+            
+            <div class="guide-card">
+              <div class="flex items-center gap-3 mb-2">
+                <span class="text-2xl">✅</span>
+                <h4 class="font-bold">Ready for Visa Application</h4>
+              </div>
+              <p class="text-sm text-slate-600">Submit with confidence to the embassy</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- New Journey CTA Section -->
+    <section class="journey-cta">
+      <h2>Ready to Book Your Hotel Reservation?</h2>
+      <p>Start with step 1 by providing your hotel details. Our experts will create the perfect accommodation plan for your visa application.</p>
+      
+      <div class="journey-cta-buttons">
+        <button class="btn-journey btn-journey-primary" onclick="openHotelModal()">
+          <span>Start Hotel Reservation</span>
+        </button>
+        <button class="btn-journey btn-journey-secondary" onclick="openFAQ()">
+          <span>View FAQ</span>
+        </button>
+        <button class="btn-journey btn-journey-secondary" onclick="openExpertChat()">
+          <span>Talk to Expert</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer id="contact" class="mt-20 pt-10 border-t border-slate-200 flex items-center justify-between flex-wrap gap-6">
+      <div class="text-base text-slate-600">© <span id="year"></span> VisaSmart — All rights reserved</div>
+      <div class="text-base text-slate-600 flex gap-6 items-center">
+        <div class="flex items-center gap-2">
+          <span class="text-blue-500">✉</span> hello@visasmart.example
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-blue-500">📞</span> +1 234 567 890
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- HOTEL RESERVATION MODAL -->
+  <div class="modal hotel-modal" id="hotelModal">
+    <div class="modal-content">
+      <button class="modal-close" onclick="closeHotelModal()">&times;</button>
+      <h2 class="modal-title">Hotel Reservation for Visa</h2>
+
+      <div class="hotel-steps">
+        <div class="hotel-step active" data-step="1">
+          <div class="hotel-step-number">1</div>
+          <div class="hotel-step-label">Hotel Type</div>
+        </div>
+        <div class="hotel-step" data-step="2">
+          <div class="hotel-step-number">2</div>
+          <div class="hotel-step-label">Hotel Details</div>
+        </div>
+        <div class="hotel-step" data-step="3">
+          <div class="hotel-step-number">3</div>
+          <div class="hotel-step-label">Guests</div>
+        </div>
+        <div class="hotel-step" data-step="4">
+          <div class="hotel-step-number">4</div>
+          <div class="hotel-step-label">Review</div>
+        </div>
+      </div>
+
+      <div class="hotel-form-content" id="hotelFormContent"></div>
+
+      <div class="hotel-navigation">
+        <button class="btn-nav btn-prev" onclick="prevHotelStep()" style="display: none;">Previous</button>
+        <button class="btn-nav btn-next" onclick="nextHotelStep()">Next</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // small utilities + initial setup
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  // Animate journey steps on scroll
+  function animateJourneySteps() {
+    const steps = document.querySelectorAll('.journey-step');
+    steps.forEach((step, index) => {
+      const rect = step.getBoundingClientRect();
+      if (rect.top < window.innerHeight * 0.85) {
+        setTimeout(() => {
+          step.classList.add('animate');
+        }, index * 300);
+      }
+    });
+  }
+
+  // Initial animation
+  window.addEventListener('load', () => {
+    animateJourneySteps();
+  });
+
+  // Animate on scroll
+  window.addEventListener('scroll', () => {
+    animateJourneySteps();
+  });
+
+  // Hotel reservation modal functionality
+  const hotelTypes = [
+    {
+      icon: "🏨",
+      title: "Single Hotel",
+      description: "Stay at one hotel for entire trip",
+      key: "single-hotel"
+    },
+    {
+      icon: "🏙️",
+      title: "Multiple Hotels",
+      description: "Different hotels for different cities",
+      key: "multiple-hotels"
+    },
+    {
+      icon: "🏠",
+      title: "Alternative Stay",
+      description: "Apartment, hostel, or friends/family",
+      key: "alternative-stay"
+    }
+  ];
+
+  const cities = [
+    "New York", "London", "Paris", "Dubai", "Singapore",
+    "Tokyo", "Sydney", "Toronto", "Frankfurt", "Amsterdam",
+    "Istanbul", "Hong Kong", "Bangkok", "Seoul", "Mumbai",
+    "Delhi", "Beijing", "Shanghai", "Rome", "Madrid"
+  ];
+
+  const hotelChains = [
+    "Any Hotel", "Marriott", "Hilton", "Hyatt", "InterContinental",
+    "Accor", "Wyndham", "Choice Hotels", "Best Western", "Radisson",
+    "Four Seasons", "Ritz-Carlton", "Shangri-La", "Mandarin Oriental", "Fairmont"
+  ];
+
+  const roomTypes = [
+    "Standard Room", "Deluxe Room", "Suite", "Executive Room",
+    "Family Room", "Accessible Room", "Superior Room", "Premium Room"
+  ];
+
+  let hotelState = {
+    currentStep: 1,
+    hotelType: '',
+    hotelDetails: {},
+    guests: { adults: 1, children: 0, infants: 0 },
+    guestDetails: [],
+    totalCost: 0
+  };
+
+  function openHotelModal() {
+    hotelState = {
+      currentStep: 1,
+      hotelType: '',
+      hotelDetails: {},
+      guests: { adults: 1, children: 0, infants: 0 },
+      guestDetails: [],
+      totalCost: 0
+    };
+    document.getElementById('hotelModal').classList.add('active');
+    document.body.style.overflow = 'hidden';
+    renderHotelStep();
+  }
+
+  function closeHotelModal() {
+    document.getElementById('hotelModal').classList.remove('active');
+    document.body.style.overflow = 'auto';
+  }
+
+  function renderHotelStep() {
+    const content = document.getElementById('hotelFormContent');
+    const step = hotelState.currentStep;
+
+    document.querySelectorAll('.hotel-step').forEach(stepEl => {
+      const stepNum = parseInt(stepEl.dataset.step);
+      stepEl.classList.remove('active', 'completed');
+      if (stepNum === step) {
+        stepEl.classList.add('active');
+      } else if (stepNum < step) {
+        stepEl.classList.add('completed');
+      }
+    });
+
+    const prevBtn = document.querySelector('.btn-prev');
+    const nextBtn = document.querySelector('.btn-next');
+    prevBtn.style.display = step > 1 ? 'block' : 'none';
+
+    if (step === 4) {
+      nextBtn.textContent = 'Submit Reservation';
+      nextBtn.className = 'btn-nav btn-submit';
+    } else {
+      nextBtn.textContent = 'Next';
+      nextBtn.className = 'btn-nav btn-next';
+    }
+
+    if (step === 1) {
+      content.innerHTML = `
+        <h3 style="margin-bottom: 20px;">Select Hotel Type</h3>
+        <div class="hotel-type-selector">
+          ${hotelTypes.map((type, i) => {
+            const isSelected = hotelState.hotelType === type.key;
+            return `
+              <div class="hotel-type-option ${isSelected ? 'selected' : ''}" 
+                   onclick="selectHotelType('${type.key}')">
+                <div class="icon">${type.icon}</div>
+                <div class="title">${type.title}</div>
+                <div style="font-size: 0.85rem; color: var(--text-light); margin-top: 5px;">${type.description}</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+        <div style="text-align: center; margin-top: 20px; padding: 12px; background: var(--bg-light); border-radius: 8px;">
+          <p style="margin: 0; color: var(--text-light); font-size: 0.9rem;">
+            <strong>Note:</strong> Single hotel stays are recommended for most visa applications
+          </p>
+        </div>
+      `;
+    } else if (step === 2) {
+      const isMultipleHotels = hotelState.hotelType === 'multiple-hotels';
+      const isAlternativeStay = hotelState.hotelType === 'alternative-stay';
+      
+      let html = `
+        <h3 style="margin-bottom: 20px;">Hotel Details</h3>
+        <div class="two-column">
+          <div class="form-field required">
+            <label>Destination City</label>
+            <select onchange="updateHotelDetail('city', this.value)">
+              <option value="">Select Destination City</option>
+              ${cities.map(city => `<option value="${city}" ${hotelState.hotelDetails.city === city ? 'selected' : ''}>${city}</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-field">
+            <label>Preferred Hotel Chain</label>
+            <select onchange="updateHotelDetail('hotelChain', this.value)">
+              <option value="">Any Hotel</option>
+              ${hotelChains.filter(h => h !== "Any Hotel").map(hotel => `<option value="${hotel}" ${hotelState.hotelDetails.hotelChain === hotel ? 'selected' : ''}>${hotel}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <div class="two-column">
+          <div class="form-field required">
+            <label>Check-in Date</label>
+            <input type="date" value="${hotelState.hotelDetails.checkIn || ''}" 
+                   onchange="updateHotelDetail('checkIn', this.value)">
+          </div>
+          <div class="form-field required">
+            <label>Check-out Date</label>
+            <input type="date" value="${hotelState.hotelDetails.checkOut || ''}" 
+                   onchange="updateHotelDetail('checkOut', this.value)">
+          </div>
+        </div>
+      `;
+
+      if (!isAlternativeStay) {
+        html += `
+          <div class="two-column">
+            <div class="form-field">
+              <label>Room Type</label>
+              <select onchange="updateHotelDetail('roomType', this.value)">
+                <option value="">Select Room Type</option>
+                ${roomTypes.map(room => `<option value="${room}" ${hotelState.hotelDetails.roomType === room ? 'selected' : ''}>${room}</option>`).join('')}
+              </select>
+            </div>
+            <div class="form-field">
+              <label>Number of Rooms</label>
+              <input type="number" min="1" max="10" value="${hotelState.hotelDetails.rooms || 1}" 
+                     onchange="updateHotelDetail('rooms', this.value)">
+            </div>
+          </div>
+        `;
+      }
+
+      if (isAlternativeStay) {
+        html += `
+          <div class="section-divider">
+            <h4>🏠 Alternative Stay Details</h4>
+            <div class="form-field required">
+              <label>Type of Accommodation</label>
+              <select onchange="updateHotelDetail('accommodationType', this.value)">
+                <option value="">Select Accommodation Type</option>
+                <option value="apartment" ${hotelState.hotelDetails.accommodationType === 'apartment' ? 'selected' : ''}>Apartment</option>
+                <option value="hostel" ${hotelState.hotelDetails.accommodationType === 'hostel' ? 'selected' : ''}>Hostel</option>
+                <option value="friends" ${hotelState.hotelDetails.accommodationType === 'friends' ? 'selected' : ''}>Staying with Friends/Family</option>
+                <option value="other" ${hotelState.hotelDetails.accommodationType === 'other' ? 'selected' : ''}>Other</option>
+              </select>
+            </div>
+            <div class="form-field required">
+              <label>Accommodation Name/Address</label>
+              <input type="text" value="${hotelState.hotelDetails.accommodationName || ''}" placeholder="Name or address of accommodation" 
+                     onchange="updateHotelDetail('accommodationName', this.value)">
+            </div>
+            <div class="form-field">
+              <label>Contact Person (if applicable)</label>
+              <input type="text" value="${hotelState.hotelDetails.contactPerson || ''}" placeholder="Name of contact person" 
+                     onchange="updateHotelDetail('contactPerson', this.value)">
+            </div>
+            <div class="form-field">
+              <label>Contact Phone (if applicable)</label>
+              <input type="tel" value="${hotelState.hotelDetails.contactPhone || ''}" placeholder="Phone number of contact" 
+                     onchange="updateHotelDetail('contactPhone', this.value)">
+            </div>
+          </div>
+        `;
+      }
+
+      if (isMultipleHotels) {
+        html += `
+          <div class="section-divider">
+            <h4>🏙️ Multiple Hotel Stays</h4>
+            <p style="margin-bottom: 15px; color: var(--text-light); font-size: 0.95rem;">Add additional hotel stays for different cities</p>
+            <div id="multiple-hotel-stays">
+              ${hotelState.hotelDetails.stays ? hotelState.hotelDetails.stays.map((stay, index) => `
+                <div class="hotel-stay-section">
+                  <h5 style="margin-bottom: 15px;">Hotel Stay ${index + 1}</h5>
+                  <div class="two-column">
+                    <div class="form-field required">
+                      <label>City</label>
+                      <select onchange="updateHotelStayDetail(${index}, 'city', this.value)">
+                        <option value="">Select City</option>
+                        ${cities.map(city => `<option value="${city}" ${stay.city === city ? 'selected' : ''}>${city}</option>`).join('')}
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label>Hotel Preference</label>
+                      <input type="text" value="${stay.hotel || ''}" placeholder="Hotel name or type" 
+                             onchange="updateHotelStayDetail(${index}, 'hotel', this.value)">
+                    </div>
+                  </div>
+                  <div class="two-column">
+                    <div class="form-field required">
+                      <label>Check-in Date</label>
+                      <input type="date" value="${stay.checkIn || ''}" 
+                             onchange="updateHotelStayDetail(${index}, 'checkIn', this.value)">
+                    </div>
+                    <div class="form-field required">
+                      <label>Check-out Date</label>
+                      <input type="date" value="${stay.checkOut || ''}" 
+                             onchange="updateHotelStayDetail(${index}, 'checkOut', this.value)">
+                    </div>
+                  </div>
+                  <button class="btn-nav" style="background: #ef4444; color: white; padding: 8px 16px; font-size: 0.85rem;" onclick="removeHotelStay(${index})">Remove Stay</button>
+                </div>
+              `).join('') : ''}
+            </div>
+            <button class="btn-nav" style="background: #10b981; color: white; margin-top: 15px;" onclick="addHotelStay()">+ Add Another Hotel Stay</button>
+          </div>
+        `;
+      }
+
+      html += `
+        <div class="section-divider">
+          <h4>💡 Special Requirements</h4>
+          <div class="form-field">
+            <label>Additional Notes or Special Requirements</label>
+            <textarea placeholder="Any special requirements, dietary needs, accessibility requirements, or other important information..." 
+                      onchange="updateHotelDetail('specialRequirements', this.value)" style="min-height: 100px;">${hotelState.hotelDetails.specialRequirements || ''}</textarea>
+          </div>
+        </div>
+      `;
+
+      content.innerHTML = html;
+    } else if (step === 3) {
+      const { adults, children, infants } = hotelState.guests;
+      const totalGuests = adults + children + infants;
+
+      if (hotelState.guestDetails.length === 0) {
+        hotelState.guestDetails = Array(totalGuests).fill(null).map(() => ({}));
+      }
+
+      let html = '<h3 style="margin-bottom: 20px;">Guest Information</h3><div style="max-height: 600px; overflow-y: auto; padding: 5px;">';
+
+      html += '<div class="section-divider"><h4>👥 Number of Guests</h4>';
+      html += `
+        <div class="three-column" style="margin-bottom: 20px;">
+          <div class="counter-group">
+            <div>
+              <div style="font-weight: 600;">Adults</div>
+              <div style="font-size: 0.85rem; color: var(--text-light);">Age 18+</div>
+            </div>
+            <div class="counter-controls">
+              <button class="counter-btn" onclick="updateGuestCount('adults', -1)">-</button>
+              <span class="counter-value">${hotelState.guests.adults}</span>
+              <button class="counter-btn" onclick="updateGuestCount('adults', 1)">+</button>
+            </div>
+          </div>
+          <div class="counter-group">
+            <div>
+              <div style="font-weight: 600;">Children</div>
+              <div style="font-size: 0.85rem; color: var(--text-light);">Age 2-17</div>
+            </div>
+            <div class="counter-controls">
+              <button class="counter-btn" onclick="updateGuestCount('children', -1)">-</button>
+              <span class="counter-value">${hotelState.guests.children}</span>
+              <button class="counter-btn" onclick="updateGuestCount('children', 1)">+</button>
+            </div>
+          </div>
+          <div class="counter-group">
+            <div>
+              <div style="font-weight: 600;">Infants</div>
+              <div style="font-size: 0.85rem; color: var(--text-light);">Under 2</div>
+            </div>
+            <div class="counter-controls">
+              <button class="counter-btn" onclick="updateGuestCount('infants', -1)">-</button>
+              <span class="counter-value">${hotelState.guests.infants}</span>
+              <button class="counter-btn" onclick="updateGuestCount('infants', 1)">+</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      html += '<div class="section-divider"><h4>👤 Guest Details</h4>';
+      let currentIndex = 0;
+
+      for (let i = 0; i < adults; i++) {
+        const guest = hotelState.guestDetails[currentIndex] || {};
+        html += `
+          <div class="traveler-section">
+            <div class="traveler-header">Adult ${i + 1}</div>
+            <div class="two-column">
+              <div class="form-field required">
+                <label>Full Name (as per passport)</label>
+                <input type="text" value="${guest.name || ''}" placeholder="Enter full name" 
+                       onchange="updateGuestDetail(${currentIndex}, 'name', this.value)">
+              </div>
+              <div class="form-field required">
+                <label>Date of Birth</label>
+                <input type="date" value="${guest.dob || ''}" 
+                       onchange="updateGuestDetail(${currentIndex}, 'dob', this.value)">
+              </div>
+            </div>
+            <div class="two-column">
+              <div class="form-field required">
+                <label>Passport Number</label>
+                <input type="text" value="${guest.passport || ''}" placeholder="Passport number" 
+                       onchange="updateGuestDetail(${currentIndex}, 'passport', this.value)">
+              </div>
+              <div class="form-field required">
+                <label>Nationality</label>
+                <input type="text" value="${guest.nationality || ''}" placeholder="Nationality" 
+                       onchange="updateGuestDetail(${currentIndex}, 'nationality', this.value)">
+              </div>
+            </div>
+          </div>
+        `;
+        currentIndex++;
+      }
+
+      for (let i = 0; i < children; i++) {
+        const guest = hotelState.guestDetails[currentIndex] || {};
+        html += `
+          <div class="traveler-section">
+            <div class="traveler-header">Child ${i + 1}</div>
+            <div class="two-column">
+              <div class="form-field required">
+                <label>Full Name (as per passport)</label>
+                <input type="text" value="${guest.name || ''}" placeholder="Enter full name" 
+                       onchange="updateGuestDetail(${currentIndex}, 'name', this.value)">
+              </div>
+              <div class="form-field required">
+                <label>Date of Birth</label>
+                <input type="date" value="${guest.dob || ''}" 
+                       onchange="updateGuestDetail(${currentIndex}, 'dob', this.value)">
+              </div>
+            </div>
+            <div class="form-field required">
+              <label>Passport Number</label>
+              <input type="text" value="${guest.passport || ''}" placeholder="Passport number" 
+                     onchange="updateGuestDetail(${currentIndex}, 'passport', this.value)">
+            </div>
+          </div>
+        `;
+        currentIndex++;
+      }
+
+      for (let i = 0; i < infants; i++) {
+        const guest = hotelState.guestDetails[currentIndex] || {};
+        html += `
+          <div class="traveler-section">
+            <div class="traveler-header">Infant ${i + 1}</div>
+            <div class="two-column">
+              <div class="form-field required">
+                <label>Full Name (as per passport)</label>
+                <input type="text" value="${guest.name || ''}" placeholder="Enter full name" 
+                       onchange="updateGuestDetail(${currentIndex}, 'name', this.value)">
+              </div>
+              <div class="form-field required">
+                <label>Date of Birth</label>
+                <input type="date" value="${guest.dob || ''}" 
+                       onchange="updateGuestDetail(${currentIndex}, 'dob', this.value)">
+              </div>
+            </div>
+          </div>
+        `;
+        currentIndex++;
+      }
+
+      html += '</div></div>';
+      content.innerHTML = html;
+    } else if (step === 4) {
+      let totalCost = 20; // Base cost for hotel reservation
+      
+      // Add cost for additional guests
+      const { adults, children, infants } = hotelState.guests;
+      totalCost += (adults - 1) * 10; // $10 for each additional adult
+      totalCost += children * 5; // $5 for each child
+      totalCost += infants * 2; // $2 for each infant
+      
+      // Add cost for multiple hotels
+      if (hotelState.hotelType === 'multiple-hotels' && hotelState.hotelDetails.stays) {
+        totalCost += (hotelState.hotelDetails.stays.length) * 5;
+      }
+      
+      hotelState.totalCost = totalCost;
+
+      const hotelTypeText = hotelTypes.find(t => t.key === hotelState.hotelType)?.title || 'Unknown';
+      const totalGuests = adults + children + infants;
+
+      let reviewHtml = `
+        <h3 style="margin-bottom: 20px;">Review Your Hotel Reservation</h3>
+        <div style="background: var(--bg-light); padding: 20px; border-radius: 12px; margin-bottom: 20px;">
+          <h4 style="margin-bottom: 15px;">Hotel Details</h4>
+          <p><strong>Hotel Type:</strong> ${hotelTypeText}</p>
+          <p><strong>Destination:</strong> ${hotelState.hotelDetails.city || 'N/A'}</p>
+          <p><strong>Dates:</strong> ${hotelState.hotelDetails.checkIn || 'N/A'} to ${hotelState.hotelDetails.checkOut || 'N/A'}</p>
+          ${hotelState.hotelDetails.hotelChain ? `<p><strong>Preferred Hotel:</strong> ${hotelState.hotelDetails.hotelChain}</p>` : ''}
+          ${hotelState.hotelDetails.roomType ? `<p><strong>Room Type:</strong> ${hotelState.hotelDetails.roomType}</p>` : ''}
+          ${hotelState.hotelDetails.rooms ? `<p><strong>Number of Rooms:</strong> ${hotelState.hotelDetails.rooms}</p>` : ''}
+      `;
+
+      if (hotelState.hotelType === 'alternative-stay') {
+        reviewHtml += `
+          <p><strong>Accommodation Type:</strong> ${hotelState.hotelDetails.accommodationType || 'N/A'}</p>
+          <p><strong>Accommodation Name/Address:</strong> ${hotelState.hotelDetails.accommodationName || 'N/A'}</p>
+          ${hotelState.hotelDetails.contactPerson ? `<p><strong>Contact Person:</strong> ${hotelState.hotelDetails.contactPerson}</p>` : ''}
+          ${hotelState.hotelDetails.contactPhone ? `<p><strong>Contact Phone:</strong> ${hotelState.hotelDetails.contactPhone}</p>` : ''}
+        `;
+      }
+
+      if (hotelState.hotelType === 'multiple-hotels' && hotelState.hotelDetails.stays) {
+        reviewHtml += `
+          <div style="margin-top: 10px;">
+            <strong style="color: var(--primary-color);">Multiple Hotel Stays:</strong>
+            ${hotelState.hotelDetails.stays.map((stay, idx) => `
+              <p style="margin: 5px 0 0 10px;">• Stay ${idx + 1}: ${stay.city || 'N/A'} (${stay.checkIn || 'N/A'} to ${stay.checkOut || 'N/A'})</p>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      reviewHtml += `</div>`;
+
+      reviewHtml += `
+        <div style="background: var(--bg-light); padding: 20px; border-radius: 12px; margin-bottom: 20px;">
+          <h4 style="margin-bottom: 15px;">Guests</h4>
+          <p>Total: ${totalGuests} | Adults: ${adults} | Children: ${children} | Infants: ${infants}</p>
+          <div style="margin-top: 10px;">
+            <strong style="color: var(--primary-color);">Guest Names:</strong>
+            ${hotelState.guestDetails.map((guest, idx) => `
+              <p style="margin: 5px 0 0 10px;">• ${guest.name || 'Not provided'}</p>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      if (hotelState.hotelDetails.specialRequirements) {
+        reviewHtml += `
+          <div style="background: var(--bg-light); padding: 20px; border-radius: 12px; margin-bottom: 20px;">
+            <h4 style="margin-bottom: 15px;">📝 Special Requirements</h4>
+            <p style="white-space: pre-wrap; color: var(--text-dark);">${hotelState.hotelDetails.specialRequirements}</p>
+          </div>
+        `;
+      }
+
+      reviewHtml += `
+        <div class="cost-summary">
+          <h4 style="margin-bottom: 15px;">Cost Breakdown</h4>
+          <div class="cost-item">
+            <span>Hotel Reservation Service</span>
+            <span>$20.00</span>
+          </div>
+          ${adults > 1 ? `
+            <div class="cost-item">
+              <span>Additional Adults (${adults - 1})</span>
+              <span>$${((adults - 1) * 10).toFixed(2)}</span>
+            </div>
+          ` : ''}
+          ${children > 0 ? `
+            <div class="cost-item">
+              <span>Children (${children})</span>
+              <span>$${(children * 5).toFixed(2)}</span>
+            </div>
+          ` : ''}
+          ${infants > 0 ? `
+            <div class="cost-item">
+              <span>Infants (${infants})</span>
+              <span>$${(infants * 2).toFixed(2)}</span>
+            </div>
+          ` : ''}
+          ${hotelState.hotelType === 'multiple-hotels' && hotelState.hotelDetails.stays ? `
+            <div class="cost-item">
+              <span>Multiple Hotel Arrangement (${hotelState.hotelDetails.stays.length} stays)</span>
+              <span>$${(hotelState.hotelDetails.stays.length * 5).toFixed(2)}</span>
+            </div>
+          ` : ''}
+          <div class="cost-item">
+            <span>TOTAL AMOUNT</span>
+            <span>$${totalCost.toFixed(2)}</span>
+          </div>
+        </div>
+        
+        <div style="background: rgba(37, 99, 235, 0.05); padding: 20px; border-radius: 12px; margin-top: 20px; border-left: 4px solid var(--primary-color);">
+          <h4 style="margin-bottom: 10px; color: var(--primary-color);">What You'll Receive</h4>
+          <ul style="color: var(--text-light); padding-left: 20px;">
+            <li>Official hotel reservation document</li>
+            <li>Booking reference number</li>
+            <li>Embassy acceptance guarantee</li>
+            <li>Delivery within 24-48 hours</li>
+            <li>Support until visa approval</li>
+          </ul>
+        </div>
+      `;
+
+      content.innerHTML = reviewHtml;
+    }
+  }
+
+  function selectHotelType(type) {
+    hotelState.hotelType = type;
+    renderHotelStep();
+  }
+
+  function updateHotelDetail(field, value) {
+    hotelState.hotelDetails[field] = value;
+  }
+
+  function addHotelStay() {
+    if (!hotelState.hotelDetails.stays) {
+      hotelState.hotelDetails.stays = [];
+    }
+    hotelState.hotelDetails.stays.push({});
+    renderHotelStep();
+  }
+
+  function removeHotelStay(index) {
+    if (hotelState.hotelDetails.stays) {
+      hotelState.hotelDetails.stays.splice(index, 1);
+      renderHotelStep();
+    }
+  }
+
+  function updateHotelStayDetail(stayIndex, field, value) {
+    if (!hotelState.hotelDetails.stays) {
+      hotelState.hotelDetails.stays = [];
+    }
+    if (!hotelState.hotelDetails.stays[stayIndex]) {
+      hotelState.hotelDetails.stays[stayIndex] = {};
+    }
+    hotelState.hotelDetails.stays[stayIndex][field] = value;
+  }
+
+  function updateGuestCount(type, delta) {
+    const newValue = hotelState.guests[type] + delta;
+    if (type === 'adults') {
+      hotelState.guests[type] = Math.max(1, newValue);
+    } else {
+      hotelState.guests[type] = Math.max(0, newValue);
+    }
+    
+    // Adjust guest details array
+    const { adults, children, infants } = hotelState.guests;
+    const totalGuests = adults + children + infants;
+    
+    if (hotelState.guestDetails.length > totalGuests) {
+      hotelState.guestDetails = hotelState.guestDetails.slice(0, totalGuests);
+    } else if (hotelState.guestDetails.length < totalGuests) {
+      const needed = totalGuests - hotelState.guestDetails.length;
+      for (let i = 0; i < needed; i++) {
+        hotelState.guestDetails.push({});
+      }
+    }
+    
+    renderHotelStep();
+  }
+
+  function updateGuestDetail(index, field, value) {
+    if (!hotelState.guestDetails[index]) {
+      hotelState.guestDetails[index] = {};
+    }
+    hotelState.guestDetails[index][field] = value;
+  }
+
+  function nextHotelStep() {
+    if (hotelState.currentStep === 1) {
+      if (!hotelState.hotelType) {
+        alert('Please select a hotel type');
+        return;
+      }
+    }
+
+    if (hotelState.currentStep === 2) {
+      if (!hotelState.hotelDetails.city || !hotelState.hotelDetails.checkIn || !hotelState.hotelDetails.checkOut) {
+        alert('Please fill all required hotel details');
+        return;
+      }
+      
+      if (hotelState.hotelType === 'alternative-stay' && !hotelState.hotelDetails.accommodationType) {
+        alert('Please select an accommodation type');
+        return;
+      }
+      
+      if (hotelState.hotelType === 'multiple-hotels' && hotelState.hotelDetails.stays) {
+        for (let i = 0; i < hotelState.hotelDetails.stays.length; i++) {
+          const stay = hotelState.hotelDetails.stays[i];
+          if (!stay.city || !stay.checkIn || !stay.checkOut) {
+            alert(`Please fill all required details for hotel stay ${i + 1}`);
+            return;
+          }
+        }
+      }
+    }
+
+    if (hotelState.currentStep === 3) {
+      const { adults, children, infants } = hotelState.guests;
+      const totalGuests = adults + children + infants;
+      
+      for (let i = 0; i < totalGuests; i++) {
+        const guest = hotelState.guestDetails[i] || {};
+        if (!guest.name || !guest.dob || !guest.passport || !guest.nationality) {
+          alert(`Please fill all required details for Guest ${i + 1}`);
+          return;
+        }
+      }
+    }
+
+    if (hotelState.currentStep === 4) {
+      alert(`Hotel reservation confirmed! Total: $${hotelState.totalCost.toFixed(2)}\n\nYou will receive your hotel reservation document within 24-48 hours.`);
+      closeHotelModal();
+      return;
+    }
+
+    hotelState.currentStep++;
+    renderHotelStep();
+  }
+
+  function prevHotelStep() {
+    if (hotelState.currentStep > 1) {
+      hotelState.currentStep--;
+      renderHotelStep();
+    }
+  }
+
+  // New functions for expert consultation
+  function openExpertChat() {
+    alert("Our hotel reservation expert will contact you shortly. Please check your email for the consultation link.");
+  }
+  
+  function scheduleCall() {
+    alert("Please select your preferred date and time for a consultation call.");
+  }
+  
+  function openFAQ() {
+    alert("Our comprehensive FAQ section is coming soon! For now, please contact our experts for any questions.");
+  }
+
+  document.addEventListener('click', function(e) {
+    const hotelModal = document.getElementById('hotelModal');
+    if (e.target === hotelModal) closeHotelModal();
+  });
+
+  // Connect buttons to functions
+  document.getElementById('hotel-reservation-btn').addEventListener('click', openHotelModal);
+  document.getElementById('track-btn').addEventListener('click', function() {
+    alert("Please enter your reservation reference to track your hotel reservation status.");
+  });
+</script>
+</body>
+</html>
